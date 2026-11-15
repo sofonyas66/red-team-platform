@@ -58,13 +58,13 @@ function Sidebar({ collapsed, onToggle, activePage, onNavigate, workspace }: { c
         {!collapsed && <ChevronDown size={14} />}
       </div>
       <nav className="main-nav" aria-label="Primary navigation">
-        <div className="nav-label">{!collapsed && 'WORKSPACE'}</div>
+        <div className="nav-label">{!collapsed && 'Workspace'}</div>
         {navItems.map(({ label, icon: Icon, count }) => (
           <button onClick={() => onNavigate(label)} className={`nav-item ${activePage === label ? 'active' : ''}`} key={label} title={collapsed ? label : undefined}>
             <Icon size={18} /><span>{!collapsed && label}</span>{!collapsed && count && <em>{count}</em>}
           </button>
         ))}
-        <div className="nav-label settings-label">{!collapsed && 'SYSTEM'}</div>
+        <div className="nav-label settings-label">{!collapsed && 'System'}</div>
         <button className="nav-item" title={collapsed ? 'Settings' : undefined}><Settings size={18} />{!collapsed && <span>Settings</span>}</button>
         <button className="nav-item" title={collapsed ? 'Help center' : undefined}><CircleHelp size={18} />{!collapsed && <span>Help center</span>}</button>
         <button className="nav-item" onClick={logout}><LogOut size={18} />{!collapsed && <span>Logout</span>}</button>
@@ -83,9 +83,9 @@ function Topbar({ onMenu, page, workspace }: { onMenu: () => void; page: PageKey
     <button className="mobile-menu" onClick={onMenu} aria-label="Open menu"><Menu size={20} /></button>
     <div className="breadcrumbs"><span>Workspace</span><b>/</b><strong>{page}</strong></div>
     <div className="topbar-actions">
-      <div className="mr-4 flex items-center gap-2">
+      <div className="mr-3 flex items-center gap-2">
         <select 
-          className="bg-[#0d141e] border border-[#1d2a39] rounded px-2 py-1 text-xs outline-none"
+          className="bg-[#19191b] border border-white/10 rounded px-2.5 py-1 text-xs text-neutral-300 outline-none focus:border-white/30"
           value={selectedEngagementId || ''}
           onChange={(e) => selectEngagement(e.target.value || null)}
         >
@@ -170,9 +170,9 @@ function Dashboard({ workspace, navigate }: { workspace: { email: string } | nul
       <div className="dashboard">
         <div className="page-heading">
           <div>
-            <div className="eyebrow"><span className="pulse-dot" /> LIVE SECURITY POSTURE</div>
-            <h1>Good morning, {workspace ? workspace.email.split('@')[0] : 'there'}</h1>
-            <p>Please select an engagement from the top bar to view overview metrics.</p>
+            <div className="eyebrow">Security posture</div>
+            <h1>Overview</h1>
+            <p>Select an engagement from the top bar to inspect graph metrics.</p>
           </div>
         </div>
       </div>
@@ -180,7 +180,7 @@ function Dashboard({ workspace, navigate }: { workspace: { email: string } | nul
   }
 
   if (isLoading) {
-    return <div className="p-10 text-center text-[#718096]">Loading overview data...</div>;
+    return <div className="p-10 text-center text-neutral-400">Loading overview data...</div>;
   }
 
   if (error || !overview) {
@@ -204,8 +204,8 @@ function Dashboard({ workspace, navigate }: { workspace: { email: string } | nul
     <div className="dashboard">
       <div className="page-heading">
         <div>
-          <div className="eyebrow"><span className="pulse-dot" /> LIVE SECURITY POSTURE — {engagement.name}</div>
-          <h1>Good morning, {workspace ? workspace.email.split('@')[0] : 'there'}</h1>
+          <div className="eyebrow">Security posture</div>
+          <h1>{engagement.name}</h1>
           <p>
             Engagement <strong>{engagement.name}</strong> · Last ingested: <strong>{formatRelativeTime(pipeline.last_ingested_at)}</strong>
           </p>
@@ -214,48 +214,48 @@ function Dashboard({ workspace, navigate }: { workspace: { email: string } | nul
 
       {/* Pipeline Strip */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-        <div onClick={() => navigate('Data ingestion')} className="cursor-pointer p-3 bg-[#0d141e] border border-[#1d2a39] rounded-lg hover:border-cyan-500/50 transition">
-          <div className="text-xs text-[#9aa4b2] mb-1 flex items-center justify-between">
-            <span>1. INGESTION</span>
-            <Upload size={14} className="text-cyan-400" />
+        <div onClick={() => navigate('Data ingestion')} className="cursor-pointer p-3.5 bg-[#141415] border border-white/10 rounded-lg hover:border-white/20 transition-colors">
+          <div className="text-xs text-neutral-400 mb-1.5 flex items-center justify-between">
+            <span>1. Ingestion</span>
+            <Upload size={14} className="text-neutral-400" />
           </div>
-          <div className="text-sm font-semibold text-[#e2e8f0]">
+          <div className="text-sm font-semibold text-neutral-200">
             {pipeline.ingested ? <span className="text-emerald-400">Ingested</span> : <span className="text-amber-400">Pending</span>}
           </div>
-          <div className="text-xs text-[#718096] mt-0.5">{formatRelativeTime(pipeline.last_ingested_at)}</div>
+          <div className="text-xs text-neutral-500 mt-0.5">{formatRelativeTime(pipeline.last_ingested_at)}</div>
         </div>
 
-        <div onClick={() => navigate('Attack paths')} className="cursor-pointer p-3 bg-[#0d141e] border border-[#1d2a39] rounded-lg hover:border-cyan-500/50 transition">
-          <div className="text-xs text-[#9aa4b2] mb-1 flex items-center justify-between">
-            <span>2. ATTACK PATHS</span>
-            <GitBranch size={14} className="text-cyan-400" />
+        <div onClick={() => navigate('Attack paths')} className="cursor-pointer p-3.5 bg-[#141415] border border-white/10 rounded-lg hover:border-white/20 transition-colors">
+          <div className="text-xs text-neutral-400 mb-1.5 flex items-center justify-between">
+            <span>2. Attack paths</span>
+            <GitBranch size={14} className="text-neutral-400" />
           </div>
-          <div className="text-sm font-semibold text-[#e2e8f0]">
+          <div className="text-sm font-semibold text-neutral-200">
             {pipeline.paths_found} {pipeline.paths_found === 1 ? 'path' : 'paths'} found
           </div>
-          <div className="text-xs text-[#718096] mt-0.5">Top paths analyzed</div>
+          <div className="text-xs text-neutral-500 mt-0.5">Top paths analyzed</div>
         </div>
 
-        <div onClick={() => navigate('Threat actors')} className="cursor-pointer p-3 bg-[#0d141e] border border-[#1d2a39] rounded-lg hover:border-cyan-500/50 transition">
-          <div className="text-xs text-[#9aa4b2] mb-1 flex items-center justify-between">
-            <span>3. THREAT ACTORS</span>
-            <Users size={14} className="text-cyan-400" />
+        <div onClick={() => navigate('Threat actors')} className="cursor-pointer p-3.5 bg-[#141415] border border-white/10 rounded-lg hover:border-white/20 transition-colors">
+          <div className="text-xs text-neutral-400 mb-1.5 flex items-center justify-between">
+            <span>3. Threat actors</span>
+            <Users size={14} className="text-neutral-400" />
           </div>
-          <div className="text-sm font-semibold text-[#e2e8f0]">
+          <div className="text-sm font-semibold text-neutral-200">
             {pipeline.threat_actors ? 'Actors available' : 'No actors'}
           </div>
-          <div className="text-xs text-[#718096] mt-0.5">ETI-Core database</div>
+          <div className="text-xs text-neutral-500 mt-0.5">ETI-Core database</div>
         </div>
 
-        <div onClick={() => navigate('Campaign plans')} className="cursor-pointer p-3 bg-[#0d141e] border border-[#1d2a39] rounded-lg hover:border-cyan-500/50 transition">
-          <div className="text-xs text-[#9aa4b2] mb-1 flex items-center justify-between">
-            <span>4. CAMPAIGN PLAN</span>
-            <Target size={14} className="text-cyan-400" />
+        <div onClick={() => navigate('Campaign plans')} className="cursor-pointer p-3.5 bg-[#141415] border border-white/10 rounded-lg hover:border-white/20 transition-colors">
+          <div className="text-xs text-neutral-400 mb-1.5 flex items-center justify-between">
+            <span>4. Campaign plan</span>
+            <Target size={14} className="text-neutral-400" />
           </div>
-          <div className="text-sm font-semibold text-[#e2e8f0]">
-            {pipeline.plans_count ? `${pipeline.plans_count} plans` : 'Plan Generator'}
+          <div className="text-sm font-semibold text-neutral-200">
+            {pipeline.plans_count ? `${pipeline.plans_count} plans` : 'Plan generator'}
           </div>
-          <div className="text-xs text-[#718096] mt-0.5">Create execution plan</div>
+          <div className="text-xs text-neutral-500 mt-0.5">Execution plan</div>
         </div>
       </div>
 
@@ -271,15 +271,15 @@ function Dashboard({ workspace, navigate }: { workspace: { email: string } | nul
         <section className="panel mb-6 p-4">
           <div className="panel-header mb-3">
             <div>
-              <h2 className="text-sm font-semibold text-[#e2e8f0]">Relationship types</h2>
-              <p className="text-xs text-[#9aa4b2]">Top relationship types across this engagement graph</p>
+              <h2 className="text-sm font-semibold text-neutral-200">Relationship types</h2>
+              <p className="text-xs text-neutral-400">Distribution across this engagement graph</p>
             </div>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2">
             {rel_type_breakdown.map((item: any) => (
-              <div key={item.rel_type} className="bg-[#0b1118] border border-[#1d2a39] p-2.5 rounded text-center">
-                <div className="text-xs text-[#9aa4b2] font-mono truncate" title={item.rel_type}>{item.rel_type}</div>
-                <div className="text-sm font-bold text-[#e2e8f0] mt-0.5">{item.count?.toLocaleString()}</div>
+              <div key={item.rel_type} className="bg-[#19191b] border border-white/10 p-2.5 rounded text-center">
+                <div className="text-xs text-neutral-400 font-mono truncate" title={item.rel_type}>{item.rel_type}</div>
+                <div className="text-sm font-semibold text-neutral-200 mt-0.5">{item.count?.toLocaleString()}</div>
               </div>
             ))}
           </div>
@@ -287,32 +287,32 @@ function Dashboard({ workspace, navigate }: { workspace: { email: string } | nul
       )}
 
       {/* GAT Training State Banner */}
-      {gat_status !== 'ready' && (
-        <div className="mb-4 p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg flex items-center justify-between gap-4">
+      {gat_status === 'training' && (
+        <div className="mb-4 p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="animate-spin h-5 w-5 border-2 border-amber-500 border-t-transparent rounded-full" />
+            <div className="animate-spin h-4 w-4 border-2 border-amber-500 border-t-transparent rounded-full" />
             <div>
-              <div className="text-sm font-medium text-amber-300">Model is training for this engagement</div>
-              <div className="text-xs text-amber-400">Scores will appear shortly</div>
+              <div className="text-xs font-medium text-amber-300">Model training in progress</div>
+              <div className="text-xs text-amber-400/80">Path scores will update upon completion</div>
             </div>
           </div>
-          <Button variant="outline" size="sm" onClick={() => window.location.reload()} className="h-7">
-            <span className="flex items-center gap-1"><svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> Refresh</span>
+          <Button variant="outline" size="sm" onClick={() => window.location.reload()} className="h-7 text-xs">
+            Refresh
           </Button>
         </div>
       )}
       {/* GAT Failed State */}
       {gat_status === 'failed' && (
-        <div className="mb-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg flex items-center justify-between gap-4">
+        <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-lg flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="text-red-400">✕</div>
+            <div className="text-red-400 text-sm">✕</div>
             <div>
-              <div className="text-sm font-medium text-red-300">Model training failed for this engagement</div>
-              <div className="text-xs text-red-400">Retry after checking ingestion completed successfully</div>
+              <div className="text-xs font-medium text-red-300">Model training failed</div>
+              <div className="text-xs text-red-400/80">Ensure graph ingestion has completed</div>
             </div>
           </div>
-          <Button variant="outline" size="sm" onClick={() => window.location.reload()} className="h-7">
-            <span className="flex items-center gap-1"><svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> Retry</span>
+          <Button variant="outline" size="sm" onClick={() => window.location.reload()} className="h-7 text-xs">
+            Retry
           </Button>
         </div>
       )}
@@ -322,19 +322,19 @@ function Dashboard({ workspace, navigate }: { workspace: { email: string } | nul
         <div className="panel-header paths-header">
           <div>
             <h2>Priority attack paths</h2>
-            <p>Sorted by risk level, step count, and model score</p>
+            <p>Sorted by risk, step count, and model confidence score</p>
           </div>
-          <Button variant="outline" size="sm" onClick={() => navigate('Attack paths')}>View all <ArrowUpRight data-icon="inline-end" /></Button>
+          <Button variant="outline" size="sm" onClick={() => navigate('Attack paths')}>View all <ArrowUpRight data-icon="inline-end" size={14} /></Button>
         </div>
         <div className="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>RISK LEVEL</th>
-                <th>PATH CHAIN</th>
-                <th>MODEL SCORE</th>
-                <th>STEPS / HOPS</th>
-                <th>ACTIONS</th>
+                <th>Risk</th>
+                <th>Path chain</th>
+                <th>Model score</th>
+                <th>Steps / hops</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -353,7 +353,7 @@ function Dashboard({ workspace, navigate }: { workspace: { email: string } | nul
                   const pathChainStr = chainParts.join(' ');
 
                   const scoreDisplay = (path.score !== null && path.score !== undefined && path.score > 0)
-                    ? `${path.score.toFixed(3)} relative`
+                    ? `${path.score.toFixed(3)}`
                     : 'Unscored';
 
                   const badgeClass = path.label === 'High' ? 'high' : path.label === 'Medium' ? 'medium' : 'low';
@@ -361,32 +361,33 @@ function Dashboard({ workspace, navigate }: { workspace: { email: string } | nul
                   return (
                     <tr
                       key={index}
-                      className="cursor-pointer hover:bg-[#131d2a] transition"
+                      className="cursor-pointer transition-colors"
                       onClick={() => handleRowClick(path.source, path.target)}
-                      title="Click to select in Attack paths scanner"
+                      title="Select in attack paths scanner"
                     >
                       <td>
                         <div className="flex items-center gap-2">
                           <RiskBadge tone={badgeClass}>{path.label}</RiskBadge>
                           {path.source_privileged && (
-                            <span className="text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-mono">
-                              Already privileged
+                            <span className="text-[10px] bg-amber-500/10 text-amber-300 border border-amber-500/20 px-1.5 py-0.5 rounded font-mono">
+                              Privileged
                             </span>
                           )}
                         </div>
                       </td>
                       <td className="font-mono text-xs max-w-2xl whitespace-pre-wrap break-words">{pathChainStr}</td>
-                      <td>{scoreDisplay}</td>
+                      <td className="font-mono text-xs">{scoreDisplay}</td>
                       <td title="Steps exclude MemberOf, Contains and GpLink.">
-{path.steps} step{path.steps===1?"":"s"} · {path.hops} hop{path.hops===1?"":"s"}</td>
+                        {path.steps} step{path.steps===1?"":"s"} · {path.hops} hop{path.hops===1?"":"s"}
+                      </td>
                       <td>
                         <Button 
                           variant="outline" 
                           size="sm" 
-                          className="h-7 text-[10px] uppercase tracking-wider py-0 px-2 border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10"
+                          className="h-7 text-xs"
                           onClick={(e) => handleGeneratePlanClick(e, path.source, path.target)}
                         >
-                          Generate Plan
+                          Plan
                         </Button>
                       </td>
                     </tr>
@@ -394,7 +395,7 @@ function Dashboard({ workspace, navigate }: { workspace: { email: string } | nul
                 })
               ) : (
                 <tr>
-                  <td colSpan={5} className="text-center py-4 text-muted">
+                  <td colSpan={5} className="text-center py-4 text-neutral-500">
                     No attack paths found for this engagement.
                   </td>
                 </tr>
@@ -533,7 +534,7 @@ function AttackPathsPage({ onNavigate }: { onNavigate: (page: PageKey) => void }
     <div className="dashboard">
       <div className="page-heading">
         <div>
-          <div className="eyebrow"><span className="pulse-dot" /> WORKSPACE</div>
+          <div className="eyebrow">Workspace</div>
           <h1>Attack paths</h1>
           <p>Find and prioritise attack paths for {selectedEng?.name || 'selected engagement'}</p>
         </div>
@@ -546,12 +547,12 @@ function AttackPathsPage({ onNavigate }: { onNavigate: (page: PageKey) => void }
             <p>Select source user and target computer to discover attack paths</p>
           </div>
         </div>
-        <div className="p-4 bg-[#0b1118] border border-[#1d2a39] rounded-xl mb-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+        <div className="p-4 bg-[#141415] border border-white/10 rounded-lg mb-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
             <div>
-              <label className="text-xs text-[#9aa4b2] mb-1 block">Source user</label>
+              <label className="text-xs text-neutral-400 mb-1 block">Source user</label>
               <select
-                className="w-full bg-[#0d141e] border border-[#1d2a39] rounded px-3 py-2 text-sm outline-none"
+                className="w-full bg-[#19191b] border border-white/10 rounded px-3 py-2 text-sm text-white outline-none focus:border-white/30"
                 value={source}
                 onChange={e => setSource(e.target.value)}
                 disabled={nodesLoading || !selectedEngagementId}
@@ -561,9 +562,9 @@ function AttackPathsPage({ onNavigate }: { onNavigate: (page: PageKey) => void }
               </select>
             </div>
             <div>
-              <label className="text-xs text-[#9aa4b2] mb-1 block">Target computer</label>
+              <label className="text-xs text-neutral-400 mb-1 block">Target computer</label>
               <select
-                className="w-full bg-[#0d141e] border border-[#1d2a39] rounded px-3 py-2 text-sm outline-none"
+                className="w-full bg-[#19191b] border border-white/10 rounded px-3 py-2 text-sm text-white outline-none focus:border-white/30"
                 value={target}
                 onChange={e => setTarget(e.target.value)}
                 disabled={nodesLoading || !selectedEngagementId}
@@ -574,12 +575,12 @@ function AttackPathsPage({ onNavigate }: { onNavigate: (page: PageKey) => void }
             </div>
             <div>
               <Button onClick={handleScan} className="w-full analyze-button" disabled={!source || !target}>
-                <Sparkles data-icon="inline-start" /> Scan paths
+                <Search data-icon="inline-start" size={14} /> Scan paths
               </Button>
             </div>
           </div>
           {!selectedEngagementId && <div className="text-xs text-amber-400 mt-2">Select an engagement from the top bar to load users/computers.</div>}
-          {nodesLoading && <div className="text-xs text-[#9aa4b2] mt-2">Loading nodes…</div>}
+          {nodesLoading && <div className="text-xs text-neutral-400 mt-2">Loading nodes…</div>}
         </div>
         <div className="panel-header">
           <div>
@@ -589,32 +590,32 @@ function AttackPathsPage({ onNavigate }: { onNavigate: (page: PageKey) => void }
           <Button variant="outline" size="sm" onClick={() => onNavigate('Overview')}>Back to overview</Button>
         </div>
         {/* GAT Training State Banner */}
-        {((appliedSource && appliedTarget && attackGatStatus !== 'ready') || (!appliedSource && !appliedTarget && topGatStatus !== 'ready')) && (
-          <div className="mb-4 p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg flex items-center justify-between gap-4">
+        {((appliedSource && appliedTarget && attackGatStatus === 'training') || (!appliedSource && !appliedTarget && topGatStatus === 'training')) && (
+          <div className="mb-4 p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="animate-spin h-5 w-5 border-2 border-amber-500 border-t-transparent rounded-full" />
+              <div className="animate-spin h-4 w-4 border-2 border-amber-500 border-t-transparent rounded-full" />
               <div>
-                <div className="text-sm font-medium text-amber-300">Model is training for this engagement</div>
-                <div className="text-xs text-amber-400">Scores will appear shortly</div>
+                <div className="text-xs font-medium text-amber-300">Model training in progress</div>
+                <div className="text-xs text-amber-400/80">Path scores will update upon completion</div>
               </div>
             </div>
-            <Button variant="outline" size="sm" onClick={() => { refetchTopPaths(); refetchAttackPaths(); }} className="h-7">
-              <span className="flex items-center gap-1"><svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> Refresh</span>
+            <Button variant="outline" size="sm" onClick={() => { refetchTopPaths(); refetchAttackPaths(); }} className="h-7 text-xs">
+              Refresh
             </Button>
           </div>
         )}
         {/* GAT Failed State */}
         {((appliedSource && appliedTarget && attackGatStatus === 'failed') || (!appliedSource && !appliedTarget && topGatStatus === 'failed')) && (
-          <div className="mb-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg flex items-center justify-between gap-4">
+          <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-lg flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="text-red-400">✕</div>
+              <div className="text-red-400 text-sm">✕</div>
               <div>
-                <div className="text-sm font-medium text-red-300">Model training failed for this engagement</div>
-                <div className="text-xs text-red-400">Retry after checking ingestion completed successfully</div>
+                <div className="text-xs font-medium text-red-300">Model training failed</div>
+                <div className="text-xs text-red-400/80">Ensure graph ingestion has completed</div>
               </div>
             </div>
-            <Button variant="outline" size="sm" onClick={() => { refetchTopPaths(); refetchAttackPaths(); }} className="h-7">
-              <span className="flex items-center gap-1"><svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> Retry</span>
+            <Button variant="outline" size="sm" onClick={() => { refetchTopPaths(); refetchAttackPaths(); }} className="h-7 text-xs">
+              Retry
             </Button>
           </div>
         )}
@@ -622,16 +623,16 @@ function AttackPathsPage({ onNavigate }: { onNavigate: (page: PageKey) => void }
           <table>
             <thead>
               <tr>
-                <th>RISK</th>
-                <th>PATH CHAIN</th>
-                <th>MODEL SCORE</th>
-                <th>STEPS / HOPS</th>
-                <th>ACTIONS</th>
+                <th>Risk</th>
+                <th>Path chain</th>
+                <th>Model score</th>
+                <th>Steps / hops</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {isLoading || topLoading ? (
-                <tr><td colSpan={5} className="text-center py-4 text-muted">Loading attack paths...</td></tr>
+                <tr><td colSpan={5} className="text-center py-4 text-neutral-500">Loading attack paths...</td></tr>
               ) : paths.length > 0 ? (
                 paths.map((path: any, index: number) => {
                   const nodesList = path.nodes || [];
@@ -642,20 +643,20 @@ function AttackPathsPage({ onNavigate }: { onNavigate: (page: PageKey) => void }
                     <tr key={index}>
                       <td className="font-mono text-xs">{pathLabel}</td>
                       <td className="font-mono text-xs max-w-lg whitespace-pre-wrap break-words">{path.nodes.map((n: string) => n.split('@')[0]).join(' → ')}</td>
-                      <td>{path.score != null && typeof path.score === 'number' ? path.score.toFixed(3) : 'Not scored'}</td>
+                      <td className="font-mono text-xs">{path.score != null && typeof path.score === 'number' ? path.score.toFixed(3) : 'Not scored'}</td>
                       <td>{path.steps} steps · {path.hops} hops</td>
                       <td>
                         <Button 
                           variant="outline" 
                           size="sm" 
-                          className="h-7 text-[10px] uppercase tracking-wider py-0 px-2 border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10"
+                          className="h-7 text-xs"
                           onClick={() => {
                             localStorage.setItem('rtap_attack_source', path.source);
                             localStorage.setItem('rtap_attack_target', path.target);
                             onNavigate('Campaign plans');
                           }}
                         >
-                          Generate Plan
+                          Plan
                         </Button>
                       </td>
                     </tr>
@@ -677,21 +678,21 @@ function AttackPathsPage({ onNavigate }: { onNavigate: (page: PageKey) => void }
                   };
 
                   return (
-                    <tr key={`top-${index}`} className="cursor-pointer hover:bg-[#131d2a] transition" onClick={handleLocalRowClick}>
+                    <tr key={`top-${index}`} className="cursor-pointer transition-colors" onClick={handleLocalRowClick}>
                       <td className="font-mono text-xs">
                         <div className="flex items-center gap-2">
                           <RiskBadge tone={badgeClass}>{path.label}</RiskBadge>
-                          {path.source_privileged && <span className="text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-mono">Already privileged</span>}
+                          {path.source_privileged && <span className="text-[10px] bg-amber-500/10 text-amber-300 border border-amber-500/20 px-1.5 py-0.5 rounded font-mono">Privileged</span>}
                         </div>
                       </td>
                       <td className="font-mono text-xs max-w-lg whitespace-pre-wrap break-words">{path.nodes.map((n: string) => n.split('@')[0]).join(' → ')}</td>
-                      <td>{typeof path.score === 'number' && path.score > 0 ? `${path.score.toFixed(3)} relative` : 'Unscored'}</td>
+                      <td className="font-mono text-xs">{typeof path.score === 'number' && path.score > 0 ? `${path.score.toFixed(3)}` : 'Unscored'}</td>
                       <td title="Steps exclude MemberOf, Contains and GpLink.">{path.steps} step{path.steps===1?"":"s"} · {path.hops} hop{path.hops===1?"":"s"}</td>
                       <td>
                         <Button 
                           variant="outline" 
                           size="sm" 
-                          className="h-7 text-[10px] uppercase tracking-wider py-0 px-2 border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10"
+                          className="h-7 text-xs"
                           onClick={(e) => {
                             e.stopPropagation();
                             localStorage.setItem('rtap_attack_source', path.source);
@@ -699,14 +700,14 @@ function AttackPathsPage({ onNavigate }: { onNavigate: (page: PageKey) => void }
                             onNavigate('Campaign plans');
                           }}
                         >
-                          Generate Plan
+                          Plan
                         </Button>
                       </td>
                     </tr>
                   );
                 })
               ) : (
-                <tr><td colSpan={5} className="text-center py-4 text-muted">{appliedSource && appliedTarget ? 'No attack paths found.' : 'Select source and target to scan, or see top paths above.'}</td></tr>
+                <tr><td colSpan={5} className="text-center py-4 text-neutral-500">{appliedSource && appliedTarget ? 'No attack paths found.' : 'Select source and target to scan, or see top paths above.'}</td></tr>
               )}
             </tbody>
           </table>
@@ -829,7 +830,7 @@ function CampaignPlansPage({ onNavigate }: { onNavigate: (page: PageKey) => void
     <div className="dashboard">
       <div className="page-heading">
         <div>
-          <div className="eyebrow"><span className="pulse-dot" /> WORKSPACE</div>
+          <div className="eyebrow">Workspace</div>
           <h1>Campaign plans</h1>
           <p>Generate and view automated red team execution plans for {selectedEng?.name || 'selected engagement'}</p>
         </div>
@@ -841,15 +842,15 @@ function CampaignPlansPage({ onNavigate }: { onNavigate: (page: PageKey) => void
         <div className="panel-header">
           <div>
             <h2>Plan generator</h2>
-            <p>Select source and target to generate an AI-driven campaign plan</p>
+            <p>Select source and target to generate a tailored campaign plan</p>
           </div>
         </div>
-        <div className="p-4 bg-[#0b1118] border border-[#1d2a39] rounded-xl">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end mb-4">
+        <div className="p-4 bg-[#141415] border border-white/10 rounded-lg">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end mb-4">
             <div>
-              <label className="text-xs text-[#9aa4b2] mb-1 block">Source user</label>
+              <label className="text-xs text-neutral-400 mb-1 block">Source user</label>
               <select
-                className="w-full bg-[#0d141e] border border-[#1d2a39] rounded px-3 py-2 text-sm outline-none"
+                className="w-full bg-[#19191b] border border-white/10 rounded px-3 py-2 text-sm text-white outline-none focus:border-white/30"
                 value={source}
                 onChange={e => setSource(e.target.value)}
                 disabled={nodesLoading || !selectedEngagementId}
@@ -859,9 +860,9 @@ function CampaignPlansPage({ onNavigate }: { onNavigate: (page: PageKey) => void
               </select>
             </div>
             <div>
-              <label className="text-xs text-[#9aa4b2] mb-1 block">Target computer</label>
+              <label className="text-xs text-neutral-400 mb-1 block">Target computer</label>
               <select
-                className="w-full bg-[#0d141e] border border-[#1d2a39] rounded px-3 py-2 text-sm outline-none"
+                className="w-full bg-[#19191b] border border-white/10 rounded px-3 py-2 text-sm text-white outline-none focus:border-white/30"
                 value={target}
                 onChange={e => setTarget(e.target.value)}
                 disabled={nodesLoading || !selectedEngagementId}
@@ -872,7 +873,7 @@ function CampaignPlansPage({ onNavigate }: { onNavigate: (page: PageKey) => void
             </div>
             <div>
               <Button onClick={handleGenerate} className="w-full analyze-button" disabled={!source || !target || loading || !selectedEngagementId}>
-                {loading ? <span className="animate-spin mr-2">⏳</span> : <Sparkles data-icon="inline-start" />} 
+                {loading ? <span className="animate-spin mr-2">⏳</span> : <Target data-icon="inline-start" size={14} />} 
                 {loading ? 'Generating (up to 120s)...' : 'Generate plan'}
               </Button>
             </div>
@@ -883,32 +884,32 @@ function CampaignPlansPage({ onNavigate }: { onNavigate: (page: PageKey) => void
       </section>
 
       {/* GAT Training State Banner */}
-      {topGatStatus !== 'ready' && (
-        <div className="mb-4 p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg flex items-center justify-between gap-4">
+      {topGatStatus === 'training' && (
+        <div className="mb-4 p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="animate-spin h-5 w-5 border-2 border-amber-500 border-t-transparent rounded-full" />
+            <div className="animate-spin h-4 w-4 border-2 border-amber-500 border-t-transparent rounded-full" />
             <div>
-              <div className="text-sm font-medium text-amber-300">Model is training for this engagement</div>
-              <div className="text-xs text-amber-400">Scores will appear shortly</div>
+              <div className="text-xs font-medium text-amber-300">Model training in progress</div>
+              <div className="text-xs text-amber-400/80">Path scores will update upon completion</div>
             </div>
           </div>
-          <Button variant="outline" size="sm" onClick={() => { refetchTopPaths(); }} className="h-7">
-            <span className="flex items-center gap-1"><svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> Refresh</span>
+          <Button variant="outline" size="sm" onClick={() => { refetchTopPaths(); }} className="h-7 text-xs">
+            Refresh
           </Button>
         </div>
       )}
       {/* GAT Failed State */}
       {topGatStatus === 'failed' && (
-        <div className="mb-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg flex items-center justify-between gap-4">
+        <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-lg flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="text-red-400">✕</div>
+            <div className="text-red-400 text-sm">✕</div>
             <div>
-              <div className="text-sm font-medium text-red-300">Model training failed for this engagement</div>
-              <div className="text-xs text-red-400">Retry after checking ingestion completed successfully</div>
+              <div className="text-xs font-medium text-red-300">Model training failed</div>
+              <div className="text-xs text-red-400/80">Ensure graph ingestion has completed</div>
             </div>
           </div>
-          <Button variant="outline" size="sm" onClick={() => { refetchTopPaths(); }} className="h-7">
-            <span className="flex items-center gap-1"><svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> Retry</span>
+          <Button variant="outline" size="sm" onClick={() => { refetchTopPaths(); }} className="h-7 text-xs">
+            Retry
           </Button>
         </div>
       )}
@@ -922,22 +923,22 @@ function CampaignPlansPage({ onNavigate }: { onNavigate: (page: PageKey) => void
               <p>Generated at {new Date(generatedPlan.timestamp).toLocaleString()}</p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="px-2 py-1 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded text-xs font-semibold">
-                AI generated
+              <span className="px-2 py-0.5 bg-neutral-800 text-neutral-300 border border-white/10 rounded text-xs">
+                Generated
               </span>
-              <span className="px-2 py-1 bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 rounded text-xs font-semibold">
-                RAG: {generatedPlan.rag_used ? 'on' : 'off'}
+              <span className="px-2 py-0.5 bg-neutral-800 text-neutral-300 border border-white/10 rounded text-xs">
+                RAG: {generatedPlan.rag_used ? 'On' : 'Off'}
               </span>
             </div>
           </div>
-          <div className="p-4 bg-[#0b1118] border border-[#1d2a39] rounded-xl space-y-4">
-            <div className="flex flex-wrap gap-4 text-xs text-[#9aa4b2] border-b border-[#1d2a39] pb-3">
-              <div>Matched Actor: <strong className="text-[#e2e8f0]">{generatedPlan.matched_actor}</strong></div>
+          <div className="p-4 bg-[#141415] border border-white/10 rounded-lg space-y-3">
+            <div className="flex flex-wrap gap-4 text-xs text-neutral-400 border-b border-white/10 pb-3">
+              <div>Matched actor: <strong className="text-neutral-200">{generatedPlan.matched_actor}</strong></div>
               {generatedPlan.path_json?.nodes && (
-                <div>Path Chain: <strong className="text-[#e2e8f0] font-mono">{generatedPlan.path_json.nodes.join(' → ')}</strong></div>
+                <div>Path chain: <strong className="text-neutral-200 font-mono">{generatedPlan.path_json.nodes.join(' → ')}</strong></div>
               )}
             </div>
-            <div className="text-sm text-[#e2e8f0] whitespace-pre-line leading-relaxed font-sans bg-[#0d141e] p-4 rounded border border-[#1d2a39]">
+            <div className="text-sm text-neutral-200 whitespace-pre-line leading-relaxed font-sans bg-[#19191b] p-4 rounded border border-white/10">
               {generatedPlan.plan}
             </div>
           </div>
@@ -956,20 +957,20 @@ function CampaignPlansPage({ onNavigate }: { onNavigate: (page: PageKey) => void
           <table>
             <thead>
               <tr>
-                <th>SOURCE</th>
-                <th>TARGET</th>
-                <th>MODEL</th>
+                <th>Source</th>
+                <th>Target</th>
+                <th>Model</th>
                 <th>RAG</th>
-                <th>CREATED</th>
-                <th>ACTIONS</th>
+                <th>Created</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {loadingSaved ? (
-                <tr><td colSpan={6} className="text-center py-4 text-muted">Loading saved plans...</td></tr>
+                <tr><td colSpan={6} className="text-center py-4 text-neutral-500">Loading saved plans...</td></tr>
               ) : savedPlans.length > 0 ? (
                 savedPlans.map((p: any) => (
-                  <tr key={p.id} className="cursor-pointer hover:bg-[#131d2a] transition" onClick={() => openSavedPlan(p.id)}>
+                  <tr key={p.id} className="cursor-pointer transition-colors" onClick={() => openSavedPlan(p.id)}>
                     <td className="font-mono text-xs">{p.source}</td>
                     <td className="font-mono text-xs">{p.target}</td>
                     <td>{p.used_llm ? 'AI' : 'Template'}</td>
@@ -998,7 +999,7 @@ function ThreatActorsPage({ onNavigate }: { onNavigate: (page: PageKey) => void 
     <div className="dashboard">
       <div className="page-heading">
         <div>
-          <div className="eyebrow"><span className="pulse-dot" /> WORKSPACE</div>
+          <div className="eyebrow">Workspace</div>
           <h1>Threat actors</h1>
           <p>ETI-Core threat actors for the selected engagement</p>
         </div>
@@ -1006,7 +1007,7 @@ function ThreatActorsPage({ onNavigate }: { onNavigate: (page: PageKey) => void 
       </div>
       <section className="panel paths-panel">
         <div className="panel-header"><div><h2>Threat actors</h2><p>API /actors available</p></div><Button variant="outline" size="sm" onClick={() => onNavigate('Overview')}>Back to overview</Button></div>
-        <div className="table-wrap"><p className="text-center py-4 text-muted">Threat actor listing UI coming soon.</p></div>
+        <div className="table-wrap"><p className="text-center py-4 text-neutral-500">Threat actor listing UI coming soon.</p></div>
       </section>
     </div>
   );
@@ -1076,7 +1077,7 @@ function EngagementsPage({ onNavigate }: { onNavigate: (page: PageKey) => void }
     <div className="dashboard">
       <div className="page-heading">
         <div>
-          <div className="eyebrow"><span className="pulse-dot" /> WORKSPACE</div>
+          <div className="eyebrow">Workspace</div>
           <h1>Engagements</h1>
           <p>Manage red team engagements for your organization</p>
         </div>
@@ -1089,10 +1090,10 @@ function EngagementsPage({ onNavigate }: { onNavigate: (page: PageKey) => void }
             <p>Create, rename or delete engagements</p>
           </div>
         </div>
-        <div className="p-4 bg-[#0b1118] border border-[#1d2a39] rounded-xl mb-4">
+        <div className="p-4 bg-[#141415] border border-white/10 rounded-lg mb-4">
           <div className="flex gap-2">
             <input 
-              className="flex-1 bg-[#0d141e] border border-[#1d2a39] rounded px-3 py-2 text-sm outline-none" 
+              className="flex-1 bg-[#19191b] border border-white/10 rounded px-3 py-2 text-sm text-white outline-none focus:border-white/30" 
               placeholder="New engagement name" 
               value={name} 
               onChange={e => setName(e.target.value)} 
@@ -1107,23 +1108,23 @@ function EngagementsPage({ onNavigate }: { onNavigate: (page: PageKey) => void }
           <table>
             <thead>
               <tr>
-                <th>NAME</th>
-                <th>STATUS</th>
-                <th>NODES</th>
-                <th>CREATED</th>
-                <th>ACTIONS</th>
+                <th>Name</th>
+                <th>Status</th>
+                <th>Nodes</th>
+                <th>Created</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={5} className="text-center py-4 text-muted">Loading...</td></tr>
+                <tr><td colSpan={5} className="text-center py-4 text-neutral-500">Loading...</td></tr>
               ) : engagements.length > 0 ? (
                 engagements.map((eng: any) => (
                   <tr key={eng.id}>
                     <td>
                       {editing === eng.id ? (
                         <input 
-                          className="bg-[#0d141e] border border-[#1d2a39] rounded px-2 py-1 text-sm w-48" 
+                          className="bg-[#19191b] border border-white/10 rounded px-2 py-1 text-sm text-white w-48" 
                           value={editName} 
                           onChange={e => setEditName(e.target.value)} 
                           onKeyDown={e => e.key === 'Enter' && updateEngagement(eng.id)} 
@@ -1153,7 +1154,7 @@ function EngagementsPage({ onNavigate }: { onNavigate: (page: PageKey) => void }
                   </tr>
                 ))
               ) : (
-                <tr><td colSpan={5} className="text-center py-4 text-muted">No engagements yet.</td></tr>
+                <tr><td colSpan={5} className="text-center py-4 text-neutral-500">No engagements yet.</td></tr>
               )}
             </tbody>
           </table>
@@ -1165,7 +1166,32 @@ function EngagementsPage({ onNavigate }: { onNavigate: (page: PageKey) => void }
 
 function WorkspacePage({ page, onNavigate }: { page: PageKey; onNavigate: (page: PageKey) => void }) {
   const placeholderMessage = "Not available yet";
-  return <div className="dashboard"><div className="page-heading"><div><div className="eyebrow"><span className="pulse-dot" /> WORKSPACE</div><h1>Workspace</h1><p>Select a tab to view its content.</p></div><Button className="analyze-button" onClick={() => onNavigate(page === 'Data ingestion' ? 'Data ingestion' : page)}><Upload data-icon="inline-start" /> {page === 'Data ingestion' ? 'Upload collection' : 'Create new'}</Button></div><section className="panel paths-panel"><div className="panel-header"><div><h2>Workspace items</h2><p>Everything is ready for review</p></div><Button variant="outline" size="sm" onClick={() => onNavigate('Overview')}>Back to overview</Button></div><div className="quick-actions"><p className="text-center py-4">{placeholderMessage}</p></div></section></div>
+  return (
+    <div className="dashboard">
+      <div className="page-heading">
+        <div>
+          <div className="eyebrow">Workspace</div>
+          <h1>Workspace</h1>
+          <p>Select a tab to view its content.</p>
+        </div>
+        <Button className="analyze-button" onClick={() => onNavigate(page === 'Data ingestion' ? 'Data ingestion' : page)}>
+          <Upload data-icon="inline-start" /> {page === 'Data ingestion' ? 'Upload collection' : 'Create new'}
+        </Button>
+      </div>
+      <section className="panel paths-panel">
+        <div className="panel-header">
+          <div>
+            <h2>Workspace items</h2>
+            <p>Everything is ready for review</p>
+          </div>
+          <Button variant="outline" size="sm" onClick={() => onNavigate('Overview')}>Back to overview</Button>
+        </div>
+        <div className="quick-actions">
+          <p className="text-center py-4">{placeholderMessage}</p>
+        </div>
+      </section>
+    </div>
+  );
 }
 
 import IngestPage from './ingest/page'

@@ -6,7 +6,6 @@ import { Providers } from '@/components/providers'
 export const metadata: Metadata = {
   title: 'ETHIO-RTAP | Security Operations',
   description: 'Enterprise attack surface intelligence and red team planning workspace.',
-  generator: 'v0.app',
   icons: {
     icon: [
       {

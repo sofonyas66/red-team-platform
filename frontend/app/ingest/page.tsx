@@ -162,9 +162,9 @@ export default function IngestPage() {
     <div className="dashboard">
       <div className="page-heading">
         <div>
-          <div className="eyebrow"><span className="pulse-dot" /> DATA PIPELINE</div>
-          <h1>BloodHound Ingestion</h1>
-          <p>Import SharpHound collections to build your security graph.</p>
+          <div className="eyebrow">Data pipeline</div>
+          <h1>BloodHound ingestion</h1>
+          <p>Import SharpHound collections to build the security graph</p>
         </div>
       </div>
 
@@ -172,33 +172,33 @@ export default function IngestPage() {
         <section className="panel">
           <div className="panel-header">
             <div>
-              <h2>Upload Collection</h2>
+              <h2>Upload collection</h2>
               <p>SharpHound v6 ZIP archive or JSON files</p>
             </div>
           </div>
 
-          <div className="mt-6 space-y-6">
-            <div className="space-y-2">
+          <div className="mt-4 space-y-4">
+            <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="text-[10px] font-bold uppercase tracking-wider text-[#465668]">Engagement</label>
+                <label className="text-xs font-medium text-neutral-300">Engagement</label>
                 {engagements.length > 0 && !showCreateForm && (
                   <button 
                     onClick={() => setShowCreateForm(true)}
-                    className="text-xs text-green-500 hover:underline flex items-center gap-1 font-medium"
+                    className="text-xs text-neutral-300 hover:text-white flex items-center gap-1 font-medium"
                   >
-                    <Plus size={12} /> New Engagement
+                    <Plus size={12} /> New engagement
                   </button>
                 )}
               </div>
 
               {loadingEngagements ? (
-                <div className="w-full bg-[#14202d] border border-[#1d2a39] rounded-lg px-3 py-2 text-sm text-[#718096] flex items-center gap-2">
-                  <Loader2 className="animate-spin" size={16} /> Loading engagements...
+                <div className="w-full bg-[#19191b] border border-white/10 rounded-md px-3 py-2 text-sm text-neutral-400 flex items-center gap-2">
+                  <Loader2 className="animate-spin" size={15} /> Loading engagements...
                 </div>
               ) : engagements.length === 0 || showCreateForm ? (
-                <div className="p-4 bg-[#14202d] border border-green-500/30 rounded-lg space-y-3">
-                  <p className="text-xs font-medium text-orange-400">
-                    {engagements.length === 0 ? "No engagements, create one" : "Create new engagement"}
+                <div className="p-3 bg-[#19191b] border border-white/10 rounded-md space-y-3">
+                  <p className="text-xs font-medium text-amber-400">
+                    {engagements.length === 0 ? "No engagements yet, create one" : "Create new engagement"}
                   </p>
                   <form onSubmit={handleCreateEngagement} className="flex gap-2">
                     <input
@@ -206,7 +206,7 @@ export default function IngestPage() {
                       placeholder="Engagement name..."
                       value={newEngagementName}
                       onChange={(e) => setNewEngagementName(e.target.value)}
-                      className="flex-1 bg-[#0d141e] border border-[#1d2a39] rounded-lg px-3 py-1.5 text-sm focus:border-green-500 outline-none"
+                      className="flex-1 bg-[#141415] border border-white/10 rounded-md px-3 py-1.5 text-sm outline-none focus:border-white/30 text-white"
                     />
                     <Button type="submit" size="sm" disabled={creatingEngagement || !newEngagementName.trim()}>
                       {creatingEngagement ? <Loader2 className="animate-spin" size={14} /> : 'Create'}
@@ -222,11 +222,11 @@ export default function IngestPage() {
                 <select
                   value={engagementId}
                   onChange={(e) => setEngagementId(e.target.value)}
-                  className="w-full bg-[#14202d] border border-[#1d2a39] rounded-lg px-3 py-2 text-sm focus:border-green-500 outline-none transition-colors"
+                  className="w-full bg-[#19191b] border border-white/10 rounded-md px-3 py-2 text-sm outline-none text-white focus:border-white/30 transition-colors"
                 >
                   {engagements.map((eng) => (
                     <option key={eng.id} value={eng.id}>
-                      {eng.name} ({eng.id.slice(0, 8)}...)
+                      {eng.name} ({eng.id.slice(0, 8)})
                     </option>
                   ))}
                 </select>
@@ -235,8 +235,8 @@ export default function IngestPage() {
 
             <div 
               className={cn(
-                "border-2 border-dashed rounded-xl p-10 flex flex-col items-center justify-center text-center transition-colors",
-                file ? "border-green-500/50 bg-green-500/5" : "border-[#1d2a39] hover:border-[#35d399]/50"
+                "border border-dashed rounded-lg p-8 flex flex-col items-center justify-center text-center transition-colors",
+                file ? "border-emerald-500/40 bg-emerald-500/5" : "border-white/10 hover:border-white/20 bg-[#141415]"
               )}
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => {
@@ -248,40 +248,40 @@ export default function IngestPage() {
                 }
               }}
             >
-              <div className="w-12 h-12 rounded-full bg-[#1d2a39] flex items-center justify-center mb-4 text-[#718096]">
-                {file ? <FileUp className="text-green-500" /> : <Upload />}
+              <div className="w-10 h-10 rounded-md bg-[#19191b] border border-white/10 flex items-center justify-center mb-3 text-neutral-400">
+                {file ? <FileUp className="text-emerald-400" size={18} /> : <Upload size={18} />}
               </div>
               
               {file ? (
                 <div className="space-y-1">
-                  <p className="text-sm font-medium">{file.name}</p>
-                  <p className="text-xs text-[#718096]">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                  <p className="text-sm font-medium text-white">{file.name}</p>
+                  <p className="text-xs text-neutral-400">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
                   <button onClick={() => setFile(null)} className="text-xs text-red-400 hover:underline mt-2">Remove file</button>
                 </div>
               ) : (
                 <div className="space-y-1">
-                  <p className="text-sm font-medium">Drag and drop or <span className="text-green-500 cursor-pointer" onClick={() => document.getElementById('file-input')?.click()}>browse</span></p>
-                  <p className="text-xs text-[#718096]">Supports .zip and .json</p>
+                  <p className="text-sm font-medium text-neutral-300">Drag collection archive or <span className="text-neutral-100 underline underline-offset-4 cursor-pointer" onClick={() => document.getElementById('file-input')?.click()}>browse</span></p>
+                  <p className="text-xs text-neutral-500">Supports .zip and .json</p>
                 </div>
               )}
               <input id="file-input" type="file" className="hidden" accept=".zip,.json" onChange={handleFileChange} />
             </div>
 
             <Button 
-              className="w-full h-10 font-bold" 
+              className="w-full h-9 font-medium text-sm" 
               disabled={!file || !engagementId || uploading} 
               onClick={handleUpload}
             >
               {uploading ? (
-                <><Loader2 className="animate-spin mr-2" /> Ingesting Data...</>
+                <><Loader2 className="animate-spin mr-2" size={15} /> Ingesting data...</>
               ) : (
-                <><Database className="mr-2" /> Start Ingestion</>
+                <><Database className="mr-2" size={15} /> Ingest collection</>
               )}
             </Button>
 
-            <div className="pt-4 border-t border-[#1d2a39]/50">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#465668]">Graph Neural Network</h3>
+            <div className="pt-3 border-t border-white/10">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-xs font-medium text-neutral-400">Graph neural network</h3>
                 <Button 
                   size="sm" 
                   variant="outline"
@@ -289,27 +289,27 @@ export default function IngestPage() {
                   onClick={handleRetrain}
                 >
                   {retraining || gatStatus?.status === 'training' ? (
-                    <><Loader2 className="animate-spin mr-1" size={14} /> Training...</>
+                    <><Loader2 className="animate-spin mr-1" size={13} /> Training...</>
                   ) : (
-                    <><Brain className="mr-1" size={14} /> Retrain Model</>
+                    <><Brain className="mr-1" size={13} /> Retrain model</>
                   )}
                 </Button>
               </div>
-              <div className="p-3 bg-[#14202d] rounded-lg border border-[#1d2a39] text-xs space-y-1">
+              <div className="p-3 bg-[#19191b] rounded-md border border-white/10 text-xs space-y-1">
                 <div className="flex justify-between">
-                  <span className="text-[#718096]">Status</span>
-                  <span className={gatStatus?.status === 'ready' ? 'text-green-400' : gatStatus?.status === 'training' ? 'text-yellow-400' : 'text-[#718096]'}>
-                    {gatStatus?.status || 'unknown'}
+                  <span className="text-neutral-400">Status</span>
+                  <span className={gatStatus?.status === 'ready' ? 'text-emerald-400' : gatStatus?.status === 'training' ? 'text-amber-400' : 'text-neutral-400'}>
+                    {gatStatus?.status || 'idle'}
                   </span>
                 </div>
                 {gatStatus?.last_updated && (
                   <div className="flex justify-between">
-                    <span className="text-[#718096]">Last updated</span>
-                    <span>{new Date(gatStatus.last_updated).toLocaleString()}</span>
+                    <span className="text-neutral-400">Last updated</span>
+                    <span className="text-neutral-300">{new Date(gatStatus.last_updated).toLocaleString()}</span>
                   </div>
                 )}
                 {gatStatus?.error && (
-                  <div className="text-red-400">Error: {gatStatus.error}</div>
+                  <div className="text-red-400 mt-1">Error: {gatStatus.error}</div>
                 )}
               </div>
             </div>

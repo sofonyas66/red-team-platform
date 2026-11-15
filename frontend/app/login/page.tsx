@@ -29,53 +29,53 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen app-shell flex items-center justify-center p-4">
-      <div className="w-full max-w-md animate-in fade-in zoom-in duration-300">
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center gap-3 mb-4">
-            <div className="brand-mark h-8 gap-1">
-              <span className="h-4 opacity-50 w-1.5" />
-              <span className="h-7 w-1.5" />
-              <span className="h-5 opacity-80 w-1.5" />
+      <div className="w-full max-w-sm">
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center gap-2.5 mb-3">
+            <div className="brand-mark h-6 gap-1">
+              <span className="h-3 opacity-50 w-1" />
+              <span className="h-5 w-1" />
+              <span className="h-4 opacity-80 w-1" />
             </div>
             <div className="text-left">
-              <strong className="block text-xl tracking-[0.2em] font-bold">ETHIO</strong>
-              <span className="block text-xs tracking-[0.3em] text-[#35d399] -mt-1">RTAP</span>
+              <strong className="block text-sm font-semibold tracking-wider">ETHIO</strong>
+              <span className="block text-xs font-medium text-emerald-400 -mt-0.5">RTAP</span>
             </div>
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">System Authentication</h1>
-          <p className="text-sm text-[#718096] mt-2">Enter your credentials to access the security portal</p>
+          <h1 className="text-xl font-semibold tracking-tight text-white">Sign in</h1>
+          <p className="text-xs text-neutral-400 mt-1">Red team planning and attack surface intelligence</p>
         </div>
 
-        <div className="panel p-8">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-[#465668] px-1">
-                Access Identifier
+        <div className="panel p-6 border border-white/10 bg-[#141415] rounded-lg">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-neutral-300">
+                Email
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#465668]">
-                  <Mail size={16} />
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-neutral-500">
+                  <Mail size={15} />
                 </div>
                 <input
                   type="email"
                   required
-                  placeholder="name@agency.gov.et"
+                  placeholder="operator@organization.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="block w-full bg-[#14202d] border border-[#1d2a39] rounded-lg pl-10 pr-3 py-2.5 text-sm focus:border-[#35d399] outline-none transition-all placeholder:text-[#334355]"
+                  className="block w-full bg-[#19191b] border border-white/10 rounded-md pl-9 pr-3 py-2 text-sm focus:border-emerald-500/60 outline-none transition-colors placeholder:text-neutral-600 text-white"
                 />
               </div>
             </div>
 
-            <div className="space-y-2">
-              <div className="flex items-center justify-between px-1">
-                <label className="text-[10px] font-bold uppercase tracking-wider text-[#465668]">
-                  Security Key
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-medium text-neutral-300">
+                  Password
                 </label>
               </div>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#465668]">
-                  <Lock size={16} />
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-neutral-500">
+                  <Lock size={15} />
                 </div>
                 <input
                   type="password"
@@ -83,14 +83,14 @@ export default function LoginPage() {
                   placeholder="••••••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="block w-full bg-[#14202d] border border-[#1d2a39] rounded-lg pl-10 pr-3 py-2.5 text-sm focus:border-[#35d399] outline-none transition-all placeholder:text-[#334355]"
+                  className="block w-full bg-[#19191b] border border-white/10 rounded-md pl-9 pr-3 py-2 text-sm focus:border-emerald-500/60 outline-none transition-colors placeholder:text-neutral-600 text-white"
                 />
               </div>
             </div>
 
             {error && (
-              <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-lg flex gap-3 items-center animate-in slide-in-from-top-1">
-                <AlertCircle className="text-red-500 shrink-0" size={16} />
+              <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-md flex gap-2.5 items-center">
+                <AlertCircle className="text-red-400 shrink-0" size={15} />
                 <div className="text-xs text-red-400 font-medium">{error}</div>
               </div>
             )}
@@ -98,26 +98,18 @@ export default function LoginPage() {
             <Button
               type="submit"
               disabled={loading}
-              className="w-full h-11 bg-[#35d399] hover:bg-[#2dbb87] text-[#082118] font-bold tracking-wide transition-colors"
+              className="w-full h-9 bg-emerald-600 hover:bg-emerald-500 !text-white font-medium text-sm transition-colors mt-2"
             >
               {loading ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
+                <Loader2 className="w-4 h-4 animate-spin text-white" />
               ) : (
-                <div className="flex items-center gap-2">
-                  <ShieldCheck size={18} />
-                  <span>INITIALIZE SESSION</span>
+                <div className="flex items-center gap-2 text-white">
+                  <ShieldCheck size={16} />
+                  <span className="text-white">Sign in</span>
                 </div>
               )}
             </Button>
           </form>
-        </div>
-
-        <div className="mt-8 flex items-center justify-center gap-6 grayscale opacity-40">
-          <div className="h-[1px] flex-1 bg-[#1d2a39]" />
-          <span className="text-[10px] font-bold tracking-[0.2em] text-[#465668] whitespace-nowrap">
-            SECURE ACCESS GATEWAY
-          </span>
-          <div className="h-[1px] flex-1 bg-[#1d2a39]" />
         </div>
       </div>
     </div>

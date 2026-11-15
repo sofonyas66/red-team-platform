@@ -68,3 +68,7 @@ token.json
 
 # CodeWhale agent session state
 .codewhale/
+
+# Node / Next.js build output
+node_modules/
+.next/
