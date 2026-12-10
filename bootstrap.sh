@@ -1,18 +1,23 @@
 #!/usr/bin/env bash
 # =============================================================================
-# ETHIO-RTAP — Smart Bootstrap Script
-# One-shot setup for a fresh clone: Docker, venv, config, migrations, seed user.
-# Safe to re-run; skips steps that are already done.
+# ETHIO-RTAP — Bootstrap Script (Docker-only)
+# One-shot setup for a fresh clone: builds and starts all services in Docker,
+# applies database migrations, and seeds the test admin user.
+# Safe to re-run; migrations and seeding are idempotent.
+#
+# No host Python/venv/pnpm is used or required. Everything — backend (Python,
+# torch CPU wheel, FastAPI), frontend (Next.js standalone build), Postgres,
+# Neo4j, and Qdrant — runs as Docker containers, matching how this project is
+# actually run day to day.
 # =============================================================================
 
 set -euo pipefail
 
-# Colors for output
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
-NC='\033[0m' # No Color
+NC='\033[0m'
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$REPO_ROOT"
@@ -27,55 +32,27 @@ err()  { echo -e "${RED}[err]${NC} $*"; }
 # -----------------------------------------------------------------------------
 log "Checking prerequisites..."
 
-for cmd in docker python3 pnpm; do
-    if ! command -v "$cmd" &>/dev/null; then
-        err "Missing: $cmd — please install it first"
-        exit 1
-    fi
-done
+if ! command -v docker &>/dev/null; then
+    err "Missing: docker — please install it first"
+    exit 1
+fi
 
-# Docker daemon running?
 if ! docker info &>/dev/null; then
     err "Docker daemon not running. Start Docker Desktop / docker service."
     exit 1
 fi
 
-# Python version (need 3.11+ for torch CPU wheels)
-PY_VER=$(python3 -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')
-if [[ "$(printf '%s\n' "3.11" "$PY_VER" | sort -V | head -1)" != "3.11" ]]; then
-    warn "Python $PY_VER detected; 3.11+ recommended for torch CPU wheels"
-fi
-
 ok "Prerequisites satisfied"
 
 # -----------------------------------------------------------------------------
-# 1. Docker Compose — start infrastructure
-# -----------------------------------------------------------------------------
-log "Starting Docker services (Postgres, Neo4j, Qdrant)..."
-docker compose up -d
-
-# Wait for services to be healthy
-log "Waiting for services to be ready..."
-for svc in postgres neo4j qdrant; do
-    log "  Waiting for $svc..."
-    for i in {1..30}; do
-        if docker compose ps "$svc" | grep -q "healthy\|Up"; then
-            ok "$svc is up"
-            break
-        fi
-        sleep 2
-    done
-done
-
-# -----------------------------------------------------------------------------
-# 2. Environment file (.env) — interactive if missing
+# 1. Environment file (.env) — interactive if missing
 # -----------------------------------------------------------------------------
 ENV_FILE="$REPO_ROOT/.env"
+ADMIN_PW=""
 if [[ ! -f "$ENV_FILE" ]]; then
     log "No .env found — creating interactively"
     cp "$REPO_ROOT/.env.example" "$ENV_FILE"
 
-    # JWT_SECRET_KEY
     if grep -q '^JWT_SECRET_KEY=$' "$ENV_FILE"; then
         read -rp "JWT_SECRET_KEY (press Enter to auto-generate for dev): " jwt_key
         if [[ -z "$jwt_key" ]]; then
@@ -85,19 +62,9 @@ if [[ ! -f "$ENV_FILE" ]]; then
         sed -i "s|^JWT_SECRET_KEY=.*|JWT_SECRET_KEY=$jwt_key|" "$ENV_FILE"
     fi
 
-    # RTAP_ADMIN_PW
-    read -rsp "Password for test-admin@example.com (RTAP_ADMIN_PW): " admin_pw
-    echo
-    if [[ -z "$admin_pw" ]]; then
-        err "RTAP_ADMIN_PW cannot be empty"
-        exit 1
-    fi
-    # Don't write to .env — pass via env var to seed script
-
-    # LLM (optional)
-    read -rp "LLM provider URL (e.g. http://localhost:11434/v1 for Ollama, or OpenAI-compatible). Press Enter to skip: " llm_url
+    read -rp "LLM provider URL (e.g. http://localhost:3001/v1 for a local gateway, or OpenAI-compatible). Press Enter to skip: " llm_url
     if [[ -n "$llm_url" ]]; then
-        read -rp "LLM_API_KEY (can be dummy for local Ollama): " llm_key
+        read -rp "LLM_API_KEY (can be a dummy value for a local gateway): " llm_key
         read -rp "LLM_MODEL_NAME (e.g. llama3.1, gpt-4o-mini, or 'auto:fast'): " llm_model
         sed -i "s|^LLM_BASE_URL=.*|LLM_BASE_URL=$llm_url|" "$ENV_FILE"
         sed -i "s|^LLM_API_KEY=.*|LLM_API_KEY=$llm_key|" "$ENV_FILE"
@@ -109,105 +76,70 @@ else
     ok ".env already exists — skipping interactive setup"
 fi
 
-# -----------------------------------------------------------------------------
-# 3. Python virtual environment + dependencies
-# -----------------------------------------------------------------------------
-VENV_DIR="$REPO_ROOT/.venv"
-if [[ ! -d "$VENV_DIR" ]]; then
-    log "Creating Python virtual environment at .venv..."
-    python3 -m venv "$VENV_DIR"
-    ok "Virtual environment created"
-else
-    ok "Virtual environment already exists"
+# Admin password is always asked (not stored in .env), since it's needed below
+# to seed/update the test-admin@example.com user regardless of whether .env
+# already existed.
+read -rsp "Password for test-admin@example.com (RTAP_ADMIN_PW): " ADMIN_PW
+echo
+if [[ -z "$ADMIN_PW" ]]; then
+    err "RTAP_ADMIN_PW cannot be empty"
+    exit 1
 fi
 
-# Activate venv for subsequent commands
-# shellcheck source=/dev/null
-source "$VENV_DIR/bin/activate"
+# -----------------------------------------------------------------------------
+# 2. Build and start all services
+# -----------------------------------------------------------------------------
+log "Building and starting all services (postgres, neo4j, qdrant, backend, frontend)..."
+log "This can take a while on first run — large downloads (torch, next) are involved."
+docker compose up -d --build
 
-# Upgrade pip
-log "Upgrading pip..."
-pip install --upgrade pip -q
-
-# Core dependencies (from requirements.txt)
-log "Installing core dependencies..."
-pip install -r "$REPO_ROOT/backend/requirements.txt" -q
-
-# ML extras (torch-geometric, sentence-transformers) — optional
-if [[ "${INSTALL_ML:-}" != "1" ]]; then
-    read -rp "Install ML extras (torch-geometric, sentence-transformers) for GAT scoring? [y/N]: " install_ml
-    if [[ "$install_ml" =~ ^[Yy]$ ]]; then
-        INSTALL_ML=1
+log "Waiting for services to report healthy/up..."
+for svc in postgres neo4j qdrant backend frontend; do
+    log "  Waiting for $svc..."
+    up=false
+    for i in {1..60}; do
+        if docker compose ps "$svc" 2>/dev/null | grep -q "healthy\|Up"; then
+            up=true
+            break
+        fi
+        sleep 2
+    done
+    if [[ "$up" == true ]]; then
+        ok "$svc is up"
+    else
+        warn "$svc did not report up within the wait window — check 'docker compose logs $svc'"
     fi
-fi
-
-if [[ "${INSTALL_ML:-}" == "1" ]]; then
-    log "Installing ML extras (this may take a few minutes)..."
-    # torch-geometric deps (CPU, no AVX2)
-    pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu -q
-    pip install torch-geometric torch-scatter torch-sparse torch-cluster torch-spline-conv -f https://data.pyg.org/whl/torch-2.4.0+cpu.html -q
-    pip install sentence-transformers -q
-    ok "ML extras installed"
-else
-    warn "Skipping ML extras — GAT scoring will not work without them"
-fi
+done
 
 # -----------------------------------------------------------------------------
-# 4. Database migrations (Alembic)
+# 3. Database migrations (Alembic) — run inside the backend container
 # -----------------------------------------------------------------------------
 log "Running database migrations (alembic upgrade head)..."
-cd "$REPO_ROOT/backend"
-PYTHONPATH="$REPO_ROOT/backend" alembic upgrade head
+docker compose exec -T backend alembic upgrade head
 ok "Migrations applied"
 
 # -----------------------------------------------------------------------------
-# 5. Seed test user
+# 4. Seed test user — run inside the backend container
 # -----------------------------------------------------------------------------
 log "Seeding test user (test-admin@example.com)..."
-RTAP_ADMIN_PW="$admin_pw" PYTHONPATH="$REPO_ROOT/backend" python seed_test_user.py
+docker compose exec -T -e RTAP_ADMIN_PW="$ADMIN_PW" backend python seed_test_user.py
 ok "Test user created/updated"
 
 # -----------------------------------------------------------------------------
-# 6. Offer to start services
+# 5. Done
 # -----------------------------------------------------------------------------
 echo
 echo "============================================================================="
-echo "Setup complete! You can now start the API and/or frontend."
+echo "Setup complete."
+echo "  Frontend: http://localhost:3000  (login: test-admin@example.com)"
+echo "  Backend:  http://localhost:8000"
+echo "  Neo4j:    http://localhost:7474"
 echo "============================================================================="
 echo
-
-read -rp "Start FastAPI backend now? [Y/n]: " start_api
-if [[ ! "$start_api" =~ ^[Nn]$ ]]; then
-    log "Starting FastAPI on http://localhost:8000 (Ctrl+C to stop)..."
-    cd "$REPO_ROOT"
-    PYTHONPATH="$REPO_ROOT/backend" python backend/start_api.py &
-    API_PID=$!
-    sleep 2
-    ok "API started (PID $API_PID)"
-fi
-
-read -rp "Start Next.js frontend dev server? [Y/n]: " start_fe
-if [[ ! "$start_fe" =~ ^[Nn]$ ]]; then
-    log "Starting frontend on http://localhost:3000 (Ctrl+C to stop)..."
-    cd "$REPO_ROOT/frontend"
-    pnpm install -q
-    pnpm dev &
-    FE_PID=$!
-    sleep 3
-    ok "Frontend started (PID $FE_PID)"
-fi
-
-# If both started, wait for user to stop
-if [[ ! "$start_api" =~ ^[Nn]$ ]] || [[ ! "$start_fe" =~ ^[Nn]$ ]]; then
-    echo
-    log "Both services running. Press Ctrl+C to stop them."
-    trap "kill ${API_PID:-} ${FE_PID:-} 2>/dev/null; exit 0" INT TERM
-    wait
-fi
-
-echo
-log "Done. Next time, just run:"
-echo "  docker compose up -d"
-echo "  source .venv/bin/activate"
-echo "  PYTHONPATH=backend python backend/start_api.py"
-echo "  cd frontend && pnpm dev"
+log "All services are running in the background via Docker Compose."
+log "Useful commands:"
+echo "  docker compose ps                 # check status"
+echo "  docker compose logs -f backend    # follow backend logs"
+echo "  docker compose logs -f frontend   # follow frontend logs"
+echo "  docker compose down               # stop everything"
+echo "  docker compose up -d --build      # rebuild + restart after code changes"

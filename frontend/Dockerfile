@@ -10,7 +10,11 @@ WORKDIR /app
 RUN corepack enable && corepack prepare pnpm@latest --activate
 
 # Use faster npm registry mirror
-RUN pnpm config set registry https://registry.npmmirror.com
+RUN pnpm config set registry https://registry.npmjs.org
+RUN pnpm config set fetch-retries 10
+RUN pnpm config set fetch-retry-maxtimeout 120000
+RUN pnpm config set network-concurrency 1
+RUN pnpm config set fetch-timeout 300000
 
 # Copy package files first for better caching
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
