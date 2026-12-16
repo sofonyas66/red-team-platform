@@ -31,6 +31,8 @@ services:
       - POSTGRES_DB=rtap
     ports:
       - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
 
   neo4j:
     image: neo4j:5-community
@@ -39,6 +41,8 @@ services:
     ports:
       - "7474:7474"
       - "7687:7687"
+    volumes:
+      - neo4j_data:/data
 
   qdrant:
     image: qdrant/qdrant:latest
@@ -50,3 +54,5 @@ services:
 
 volumes:
   qdrant_data:
+  postgres_data:
+  neo4j_data:

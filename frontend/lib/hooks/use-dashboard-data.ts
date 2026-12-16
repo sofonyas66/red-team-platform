@@ -255,3 +255,25 @@ export function useGraphNodes() {
     enabled: isAuthenticated() && !!engagementId,
   });
 }
+
+
+
+
+
+export interface ThreatActor {
+  actor_name: string;
+  motivation: string | null;
+  sophistication: string | null;
+  techniques: string[];
+}
+
+export function useThreatActors() {
+  return useQuery<ThreatActor[]>({
+    queryKey: ['threat-actors'],
+    queryFn: async () => {
+      const response = await api.get('/actors');
+      return response.data || [];
+    },
+    enabled: isAuthenticated(),
+  });
+}

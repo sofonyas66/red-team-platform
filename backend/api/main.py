@@ -1,6 +1,7 @@
 """
 api/main.py — FastAPI application for Red Team Planning Platform (Production-ready)
 """
+import json
 import os
 import uuid
 from fastapi import Form
@@ -959,6 +960,65 @@ async def get_actors(request: Request, user: AuthenticatedUser = Depends(get_cur
             return actors
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+class EtiCoreUploadResponse(BaseModel):
+    filename: str
+    actors: int
+    techniques: int
+    relationships: int
+    skipped_revoked: int
+
+
+@app.post("/eti-core/upload", response_model=EtiCoreUploadResponse)
+@limiter.limit("10/hour")
+async def upload_eti_core_bundle(
+    request: Request,
+    file: UploadFile = File(...),
+    user: AuthenticatedUser = Depends(require_roles("org_admin", "operator"))):
+    """
+    Upload a STIX2 threat-intel bundle (.json) to populate the ETI-Core database.
+    ETI-Core data (ThreatActor/Technique nodes) is NOT tenant-scoped — it is shared
+    reference data for all tenants (see eti_core/loader.py docstring). Accepts both
+    the project's own simplified sample format and real-world STIX2 2.1 data as
+    published by MITRE ATT&CK (intrusion-set groups, external_references for
+    technique IDs, kill_chain_phases for tactics).
+    """
+    if not file.filename.endswith(".json"):
+        raise HTTPException(
+            status_code=400,
+            detail="File must be a .json STIX2 bundle"
+        )
+
+    content = await file.read()
+
+    try:
+        bundle = json.loads(content)
+    except json.JSONDecodeError as e:
+        raise HTTPException(status_code=400, detail=f"Invalid JSON: {e}")
+
+    if bundle.get("type") != "bundle" or "objects" not in bundle:
+        raise HTTPException(
+            status_code=400,
+            detail="File does not look like a STIX2 bundle (expected top-level "
+                   "\"type\": \"bundle\" and an \"objects\" array)"
+        )
+
+    from eti_core.loader import load_bundle
+
+    try:
+        driver = get_driver()
+        async with driver.session() as session:
+            stats = await load_bundle(session, bundle)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to load bundle: {e}")
+
+    return EtiCoreUploadResponse(
+        filename=file.filename,
+        actors=stats["actors"],
+        techniques=stats["techniques"],
+        relationships=stats["relationships"],
+        skipped_revoked=stats["skipped_revoked"],
+    )
 
 @app.get("/ingestion/history")
 @limiter.limit("10/minute")

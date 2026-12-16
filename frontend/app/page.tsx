@@ -24,7 +24,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/lib/auth-context'
 import { useGraphStats } from '@/lib/hooks/use-graph-stats'
-import { useIngestionHistory, useWorkspace, useEngagements, useAttackPaths, useGraphNodes, useTopPaths, useOverview } from '@/lib/hooks/use-dashboard-data'
+import { useIngestionHistory, useWorkspace, useEngagements, useAttackPaths, useGraphNodes, useTopPaths, useOverview, useThreatActors } from '@/lib/hooks/use-dashboard-data'
 import api from '@/lib/api-client'
 
 type PageKey = 'Overview' | 'Attack paths' | 'Campaign plans' | 'Threat actors' | 'Data ingestion' | 'Engagements'
@@ -995,6 +995,45 @@ function CampaignPlansPage({ onNavigate }: { onNavigate: (page: PageKey) => void
 }
 
 function ThreatActorsPage({ onNavigate }: { onNavigate: (page: PageKey) => void }) {
+  const { data: actors = [], isLoading, refetch } = useThreatActors();
+  const [file, setFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadResult, setUploadResult] = useState<{ filename: string; actors: number; techniques: number; relationships: number; skipped_revoked: number } | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      setFile(e.target.files[0]);
+      setUploadError(null);
+      setUploadResult(null);
+    }
+  };
+
+  const handleUpload = async () => {
+    if (!file) return;
+    setUploading(true);
+    setUploadError(null);
+    setUploadResult(null);
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const response = await api.post('/eti-core/upload', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      setUploadResult(response.data);
+      setFile(null);
+      refetch();
+    } catch (err: any) {
+      const status = err.response?.status ? `[HTTP ${err.response.status}] ` : '';
+      const detail = err.response?.data?.detail || err.message || 'Upload failed';
+      setUploadError(`${status}${typeof detail === 'object' ? JSON.stringify(detail) : detail}`);
+    } finally {
+      setUploading(false);
+    }
+  };
+
   return (
     <div className="dashboard">
       <div className="page-heading">
@@ -1003,11 +1042,96 @@ function ThreatActorsPage({ onNavigate }: { onNavigate: (page: PageKey) => void 
           <h1>Threat actors</h1>
           <p>ETI-Core threat actors for the selected engagement</p>
         </div>
-        <Button className="analyze-button" onClick={() => onNavigate('Data ingestion')}><Upload data-icon="inline-start" /> Upload collection</Button>
       </div>
+
+      <section className="panel paths-panel mb-4">
+        <div className="panel-header">
+          <div>
+            <h2>Upload threat-intel bundle</h2>
+            <p>STIX2 JSON — the project's own sample format or real-world MITRE ATT&CK data</p>
+          </div>
+        </div>
+        <div className="p-4 bg-[#141415] border border-white/10 rounded-lg">
+          <div className="flex items-center gap-3 flex-wrap">
+            <label className="flex items-center gap-2 px-3 py-2 bg-[#19191b] border border-white/10 rounded-md text-sm text-neutral-300 cursor-pointer hover:border-white/20 transition-colors">
+              <Upload size={14} />
+              {file ? file.name : 'Choose .json file'}
+              <input type="file" accept=".json" className="hidden" onChange={handleFileChange} />
+            </label>
+            <Button
+              className="analyze-button"
+              onClick={handleUpload}
+              disabled={!file || uploading}
+            >
+              {uploading ? 'Uploading…' : 'Upload'}
+            </Button>
+            {file && !uploading && (
+              <button
+                onClick={() => { setFile(null); setUploadError(null); setUploadResult(null); }}
+                className="text-neutral-400 hover:text-white"
+                aria-label="Clear selected file"
+              >
+                <X size={14} />
+              </button>
+            )}
+          </div>
+          {uploadError && (
+            <div className="mt-3 p-2.5 bg-red-500/10 border border-red-500/20 rounded text-xs text-red-300">
+              {uploadError}
+            </div>
+          )}
+          {uploadResult && (
+            <div className="mt-3 p-2.5 bg-emerald-500/10 border border-emerald-500/20 rounded text-xs text-emerald-300">
+              Loaded {uploadResult.filename}: {uploadResult.actors} actor{uploadResult.actors === 1 ? '' : 's'},{' '}
+              {uploadResult.techniques} technique{uploadResult.techniques === 1 ? '' : 's'},{' '}
+              {uploadResult.relationships} relationship{uploadResult.relationships === 1 ? '' : 's'}
+              {uploadResult.skipped_revoked > 0 ? ` (${uploadResult.skipped_revoked} revoked/deprecated entries skipped)` : ''}.
+            </div>
+          )}
+        </div>
+      </section>
+
       <section className="panel paths-panel">
-        <div className="panel-header"><div><h2>Threat actors</h2><p>API /actors available</p></div><Button variant="outline" size="sm" onClick={() => onNavigate('Overview')}>Back to overview</Button></div>
-        <div className="table-wrap"><p className="text-center py-4 text-neutral-500">Threat actor listing UI coming soon.</p></div>
+        <div className="panel-header">
+          <div>
+            <h2>Threat actors</h2>
+            <p>{actors.length > 0 ? `${actors.length} actor${actors.length === 1 ? '' : 's'} in the ETI-Core database` : 'API /actors available'}</p>
+          </div>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={() => refetch()}>Refresh</Button>
+            <Button variant="outline" size="sm" onClick={() => onNavigate('Overview')}>Back to overview</Button>
+          </div>
+        </div>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Actor</th>
+                <th>Motivation</th>
+                <th>Sophistication</th>
+                <th>Techniques</th>
+              </tr>
+            </thead>
+            <tbody>
+              {isLoading ? (
+                <tr><td colSpan={4} className="text-center py-4 text-neutral-500">Loading threat actors...</td></tr>
+              ) : actors.length > 0 ? (
+                actors.map((actor, index) => (
+                  <tr key={index}>
+                    <td className="font-mono text-xs">{actor.actor_name}</td>
+                    <td className="text-xs capitalize">{actor.motivation || 'Unknown'}</td>
+                    <td className="text-xs capitalize">{actor.sophistication || 'Unknown'}</td>
+                    <td className="font-mono text-xs max-w-lg whitespace-pre-wrap break-words">
+                      {actor.techniques && actor.techniques.length > 0 ? actor.techniques.join(', ') : 'None recorded'}
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr><td colSpan={4} className="text-center py-4 text-neutral-500">No threat actors loaded yet. Upload a STIX2 bundle above to populate this database.</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </section>
     </div>
   );

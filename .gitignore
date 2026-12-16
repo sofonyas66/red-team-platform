@@ -72,3 +72,4 @@ token.json
 # Node / Next.js build output
 node_modules/
 .next/
+backend/eti_core/actors/enterprise-attack.json
