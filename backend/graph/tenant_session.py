@@ -11,7 +11,7 @@ from graph.connection import get_driver
 
 logger = logging.getLogger(__name__)
 
-STRICT_MODE = False  # set True once all call sites are migrated; raises instead of warns
+STRICT_MODE = True  # all call sites audited 2026-12-20; unscoped-by-design queries must pass allow_unscoped=True
 
 
 class TenantSessionError(Exception):
@@ -43,8 +43,10 @@ class TenantSession:
         self._session = None
 
     # ── Sync check helper (no I/O — stays sync intentionally) ─────────────
-    def _check_query_scoped(self, query: str):
+    def _check_query_scoped(self, query: str, allow_unscoped: bool = False):
         if "$org_id" not in query and "org_id" not in query:
+            if allow_unscoped:
+                return
             msg = f"Query does not reference org_id — likely unscoped: {query[:120]}"
             if STRICT_MODE:
                 raise TenantSessionError(msg)
@@ -58,8 +60,8 @@ class TenantSession:
     async def __aexit__(self, *exc):
         await self._session.close()
 
-    async def run(self, query: str, **params):
-        self._check_query_scoped(query)
+    async def run(self, query: str, allow_unscoped: bool = False, **params):
+        self._check_query_scoped(query, allow_unscoped=allow_unscoped)
         params.setdefault("org_id", self.org_id)
         if self.engagement_id:
             params.setdefault("engagement_id", self.engagement_id)

@@ -51,7 +51,7 @@ async def identify_threat_actor(techniques: list[str], org_id: str) -> str | Non
             RETURN a.name AS actor_name, count(t) AS match_count
             ORDER BY match_count DESC
             LIMIT 1
-        """, techniques=techniques)
+        """, techniques=techniques, allow_unscoped=True)  # ETI-Core data is global, not tenant-scoped — audited 2026-12-20
         record = await result.single()
         if record:
             return record["actor_name"]
